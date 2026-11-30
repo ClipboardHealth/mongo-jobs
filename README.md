@@ -283,12 +283,12 @@ await backgroundJobs.enqueue(MyJob, {
 <embedex source="examples/usage/enqueueWithOptions.ts">
 
 ```ts
-import type { ClientSession } from "mongodb";
+import type { mongo } from "mongoose";
 
 import { backgroundJobs } from "./jobsRegistry";
 import { MyJob } from "./myJob";
 
-declare const mongoSession: ClientSession;
+declare const mongoSession: mongo.ClientSession;
 
 // Enqueue with options
 await backgroundJobs.enqueue(
@@ -325,7 +325,7 @@ await backgroundJobs.enqueue<MyJobData>("MyJob", { userId: "123", action: "proce
 
 - **`startAt`**: Schedule the job to run at a specific time. Default is immediate
 - **`unique`**: Ensure only one instance of the job exists (see Job uniqueness section)
-- **`session`**: MongoDB session for transactional job creation
+- **`session`**: MongoDB session from the Mongoose connection used by this instance, for transactional job creation
 
 ### Starting a worker
 

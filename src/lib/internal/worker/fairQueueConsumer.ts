@@ -1,4 +1,4 @@
-import type { ChangeStream } from "mongodb";
+import type mongoose from "mongoose";
 
 import type { BackgroundJobType } from "../../job";
 import { errorMessage } from "../errorMessage";
@@ -34,7 +34,7 @@ export class FairQueueConsumer extends EventTarget implements QueueConsumer {
   private readonly queueSelectionStrategy: QueueSelectionStrategy;
   private readonly actionableQueues: ActionableQueues;
   private readonly futureQueues = new FutureQueues();
-  private jobsChangeStream: ChangeStream<BackgroundJobType<unknown>> | undefined;
+  private jobsChangeStream: mongoose.mongo.ChangeStream<BackgroundJobType<unknown>> | undefined;
   private refreshQueuesInterval?: NodeJS.Timeout;
   private recreateChangeStreamTimeout: NodeJS.Timeout | undefined;
   private changeStreamRetryCount = 0;
@@ -139,7 +139,7 @@ export class FairQueueConsumer extends EventTarget implements QueueConsumer {
   }
 
   private handleChangeStreamError(
-    stream: ChangeStream<BackgroundJobType<unknown>>,
+    stream: mongoose.mongo.ChangeStream<BackgroundJobType<unknown>>,
     error: unknown,
   ) {
     this.logger?.error(`FairQueueConsumer change stream error: ${errorMessage(error)}`);

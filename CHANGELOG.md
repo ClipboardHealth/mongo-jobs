@@ -1,3 +1,10 @@
+## [2.8.5](https://github.com/ClipboardHealth/mongo-jobs/compare/v2.8.4...v2.8.5) (2026-11-30)
+
+
+### Bug Fixes
+
+* **deps:** update non-major dependencies ([#40](https://github.com/ClipboardHealth/mongo-jobs/issues/40)) ([2f997af](https://github.com/ClipboardHealth/mongo-jobs/commit/2f997afa3e122adebe92d3b85d098676c9827818))
+
 ## [2.8.4](https://github.com/ClipboardHealth/mongo-jobs/compare/v2.8.3...v2.8.4) (2026-11-16)
 
 ### Bug Fixes

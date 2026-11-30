@@ -1,10 +1,10 @@
 // embedex: packages/mongo-jobs/README.md
-import type { ClientSession } from "mongodb";
+import type { mongo } from "mongoose";
 
 import { backgroundJobs } from "./jobsRegistry";
 import { MyJob } from "./myJob";
 
-declare const mongoSession: ClientSession;
+declare const mongoSession: mongo.ClientSession;
 
 // Enqueue with options
 await backgroundJobs.enqueue(

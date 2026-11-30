@@ -1,4 +1,3 @@
-import type { ChangeStream, ClientSession } from "mongodb";
 import type mongoose from "mongoose";
 
 import type { BackgroundJobType, JobUniqueOptions } from "../job";
@@ -13,7 +12,8 @@ export interface UpsertChangeStreamEvent {
 }
 
 export interface SessionOptions {
-  session?: ClientSession;
+  // Sessions must come from the same driver as the supplied Mongoose connection.
+  session?: mongoose.mongo.ClientSession;
 }
 
 export interface EnqueueOptions extends SessionOptions {
@@ -209,13 +209,13 @@ export class JobsRepository {
     });
   }
 
-  public watchInserts(queues: string[]): ChangeStream<BackgroundJobType<unknown>> {
+  public watchInserts(queues: string[]): mongoose.mongo.ChangeStream<BackgroundJobType<unknown>> {
     return this.jobModel.watch([
       { $match: { operationType: "insert", "fullDocument.queue": { $in: queues } } },
     ]);
   }
 
-  public watchUpserts(queues: string[]): ChangeStream<BackgroundJobType<unknown>> {
+  public watchUpserts(queues: string[]): mongoose.mongo.ChangeStream<BackgroundJobType<unknown>> {
     return this.jobModel.watch(
       [
         {

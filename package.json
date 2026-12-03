@@ -38,7 +38,7 @@
     "release": "semantic-release"
   },
   "dependencies": {
-    "cron-parser": "5.10.6",
+    "cron-parser": "5.10.7",
     "hot-shots": "16.0.0",
     "tslib": "2.9.1"
   },

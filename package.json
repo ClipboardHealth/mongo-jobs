@@ -57,7 +57,7 @@
     "@vitest/coverage-v8": "4.1.12",
     "mongodb": "6.22.0",
     "mongoose": "8.24.11",
-    "oxfmt": "0.80.0",
+    "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "semantic-release": "25.0.9",
     "typescript": "5.9.3",

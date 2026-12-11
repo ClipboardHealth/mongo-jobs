@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 
-import { ObjectId } from "mongodb";
+import mongoose from "mongoose";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { JobsRepository } from "../../../src/lib/internal/jobsRepository";
@@ -252,7 +252,7 @@ describe(FairQueueConsumer, () => {
 
 function createJob(queue: string): BackgroundJobType<unknown> {
   return {
-    _id: new ObjectId("000000000000000000000001"),
+    _id: new mongoose.Types.ObjectId("000000000000000000000001"),
     createdAt: new Date("2020-01-01T00:00:00.000Z"),
     updatedAt: new Date("2020-01-01T00:00:00.000Z"),
     queue,

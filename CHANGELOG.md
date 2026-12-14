@@ -1,3 +1,10 @@
+## [2.8.7](https://github.com/ClipboardHealth/mongo-jobs/compare/v2.8.6...v2.8.7) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mongodb to v7 [security] ([#53](https://github.com/ClipboardHealth/mongo-jobs/issues/53)) ([b08c9d3](https://github.com/ClipboardHealth/mongo-jobs/commit/b08c9d3df41ca58d698782950c38c0211fcfd8e0))
+
 ## [2.8.6](https://github.com/ClipboardHealth/mongo-jobs/compare/v2.8.5...v2.8.6) (2026-12-03)
 
 

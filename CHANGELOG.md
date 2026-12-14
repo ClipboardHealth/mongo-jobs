@@ -1,3 +1,10 @@
+## [2.8.8](https://github.com/ClipboardHealth/mongo-jobs/compare/v2.8.7...v2.8.8) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update devdependencies vulnerability fixes, including dependency mongodb to v7.9.0 [security] ([#62](https://github.com/ClipboardHealth/mongo-jobs/issues/62)) ([f283c6f](https://github.com/ClipboardHealth/mongo-jobs/commit/f283c6f5835b2d0ac15890361599803e3349fbea))
+
 ## [2.8.7](https://github.com/ClipboardHealth/mongo-jobs/compare/v2.8.6...v2.8.7) (2026-12-14)
 
 

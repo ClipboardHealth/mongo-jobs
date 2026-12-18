@@ -58,7 +58,7 @@
     "mongodb": "7.9.0",
     "mongoose": "8.24.12",
     "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "oxlint": "1.97.0",
     "semantic-release": "25.0.9",
     "typescript": "5.9.3",
     "vitest": "4.1.12"

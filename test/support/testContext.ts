@@ -28,20 +28,19 @@ export async function createTestContext(
     tearDown: async () => {
       try {
         await backgroundJobs.stop(200);
-
-        // Add a delay to give pending MongoDB operations time to complete
-        await setTimeout(200);
-
-        // Close MongoDB connections
-        try {
-          await mongoose.connection.close();
-          await mongoose.disconnect();
-        } catch {
-          // Might already be closed/disconnected
-        }
       } catch (error) {
-        // Log, but don't throw to ensure cleanup continues
-        console.error("Error during test teardown:", error);
+        console.error("Error stopping background jobs:", error);
+      }
+
+      // Give pending MongoDB operations time to complete.
+      await setTimeout(200);
+
+      try {
+        // disconnect should close all connections
+        await mongoose.disconnect();
+      } catch (error) {
+        // Might already be disconnected
+        console.error("Error disconnecting mongo db:", error);
       }
     },
     backgroundJobs,

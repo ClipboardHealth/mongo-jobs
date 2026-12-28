@@ -1,3 +1,10 @@
+## [2.8.9](https://github.com/ClipboardHealth/mongo-jobs/compare/v2.8.8...v2.8.9) (2026-12-28)
+
+
+### Bug Fixes
+
+* handle errors and shutdown for expired job unlocks ([#70](https://github.com/ClipboardHealth/mongo-jobs/issues/70)) ([76f97d4](https://github.com/ClipboardHealth/mongo-jobs/commit/76f97d411533169814bf1a545912a50c35acbec9))
+
 ## [2.8.8](https://github.com/ClipboardHealth/mongo-jobs/compare/v2.8.7...v2.8.8) (2026-12-14)
 
 

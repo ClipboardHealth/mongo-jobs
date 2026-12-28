@@ -98,6 +98,7 @@ export class Worker {
   private unlockJobsInterval?: NodeJS.Timeout;
   private workerLoopInterval?: NodeJS.Timeout;
   private inFlightAcquisition: Promise<boolean> | undefined;
+  private inFlightUnlock: Promise<void> | undefined;
   private newJobsWatched = false;
   private nextAvailableJobCheck = new Date();
 
@@ -136,7 +137,7 @@ export class Worker {
     this.logger?.info("Starting Background Processing");
 
     this.unlockJobsInterval = setInterval(() => {
-      void this.unlockStuckJobs();
+      this.startUnlockingStuckJobs();
     }, this.unlockJobsIntervalMS);
 
     this.workerLoopInterval = setInterval(() => {
@@ -148,7 +149,7 @@ export class Worker {
       refreshQueuesIntervalMS: this.refreshQueuesIntervalMS,
     });
 
-    void this.unlockStuckJobs();
+    this.startUnlockingStuckJobs();
     void this.workerLoop();
   }
 
@@ -192,19 +193,20 @@ export class Worker {
     });
 
     // Re-check after each wait: an acquisition in flight when stop() began can still finish after it.
-    while (!timedOut && (this.runningJobs.size > 0 || this.inFlightAcquisition)) {
+    while (!timedOut && this.hasPendingWork()) {
       await Promise.race([
         deadline,
-        Promise.all([...this.runningJobs.values(), this.inFlightAcquisition]),
+        Promise.all([...this.runningJobs.values(), this.inFlightAcquisition, this.inFlightUnlock]),
       ]);
     }
 
     clearTimeout(gracefulShutdownTimer);
 
-    if (this.runningJobs.size > 0 || this.inFlightAcquisition) {
+    if (this.hasPendingWork()) {
       const runningJobsIds = [
         ...[...this.runningJobs.keys()].map(String),
         ...(this.inFlightAcquisition ? ["<job acquisition in flight>"] : []),
+        ...(this.inFlightUnlock ? ["<expired job unlock in flight>"] : []),
       ].join(", ");
       this.logger?.error(`Following jobs didn't end on time during shutdown: ${runningJobsIds}`);
       this.logger?.error(
@@ -244,6 +246,14 @@ export class Worker {
     } catch (error) {
       throw isMongoDuplicateError(error) ? new DuplicateRunningError(error.message) : error;
     }
+  }
+
+  private hasPendingWork(): boolean {
+    return (
+      this.runningJobs.size > 0 ||
+      this.inFlightAcquisition !== undefined ||
+      this.inFlightUnlock !== undefined
+    );
   }
 
   private async workerLoop() {
@@ -404,21 +414,35 @@ export class Worker {
     }
   }
 
-  private async unlockStuckJobs() {
+  private startUnlockingStuckJobs(): void {
+    if (this.stopped || this.inFlightUnlock) {
+      return;
+    }
+
+    this.inFlightUnlock = this.unlockStuckJobs().finally(() => {
+      this.inFlightUnlock = undefined;
+    });
+  }
+
+  private async unlockStuckJobs(): Promise<void> {
     const lockedAtThreshold = fromNow(-this.lockTimeoutMS);
 
-    for (;;) {
-      const job = await this.jobsRepo.unlockFirstExpiredJob(lockedAtThreshold);
+    try {
+      while (!this.stopped) {
+        const job = await this.jobsRepo.unlockFirstExpiredJob(lockedAtThreshold);
 
-      if (!job) {
-        return;
+        if (!job) {
+          return;
+        }
+
+        if (job.queue) {
+          this.metrics.increment(job.queue, "expired");
+        }
+
+        this.logger?.error("Background job expired", this.logContext(job));
       }
-
-      if (job.queue) {
-        this.metrics.increment(job.queue, "expired");
-      }
-
-      this.logger?.error("Background job expired", this.logContext(job));
+    } catch (error) {
+      this.logger?.error(`Error while unlocking expired jobs: ${errorMessage(error)}`);
     }
   }
 

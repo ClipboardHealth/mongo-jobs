@@ -1,3 +1,5 @@
+import { setTimeout } from "node:timers/promises";
+
 import type { BackgroundJobs } from "../src";
 import type { HandlerInterface } from "../src/lib/handler";
 import { ensureExistence } from "./support/ensureExistence";
@@ -100,6 +102,84 @@ describe("Graceful shutdown", () => {
     expect(jobAfterStop).not.toBeNull();
     expect(jobAfterStop?.attemptsCount).toBe(1);
     expect(jobAfterStop?.lockedAt).toBeUndefined();
+  });
+
+  it("waits for an in-flight expired job unlock, then unlocks no more jobs", async () => {
+    backgroundJobs.register(ExampleJob, "default");
+    await backgroundJobs.enqueue(ExampleJob, { myNumber: 1 });
+    await backgroundJobs.enqueue(ExampleJob, { myNumber: 2 });
+    await backgroundJobs.jobModel.updateMany({}, { lockedAt: new Date(0) });
+
+    const { jobsRepo } = backgroundJobs;
+    const unlockStarted = deferred();
+    const allowUnlock = deferred();
+    const unlockFirstExpiredJob = jobsRepo.unlockFirstExpiredJob.bind(jobsRepo);
+    let unlocksFinished = 0;
+    jobsRepo.unlockFirstExpiredJob = async (threshold) => {
+      unlockStarted.resolve();
+      await allowUnlock.promise;
+      const job = await unlockFirstExpiredJob(threshold);
+      await setTimeout(50);
+      unlocksFinished += 1;
+      return job;
+    };
+
+    const worker = backgroundJobs.buildWorker(["default"], { useChangeStream: false });
+    await worker.start();
+    await unlockStarted.promise;
+
+    const stopped = worker.stop(5000);
+    allowUnlock.resolve();
+    await stopped;
+
+    expect(unlocksFinished).toBe(1);
+    await expect(
+      backgroundJobs.jobModel.countDocuments({ lockedAt: { $exists: true } }),
+    ).resolves.toBe(1);
+    expect(logger.infoLogs.map(({ message }) => message)).toContain("Background Jobs: Stopped");
+  });
+
+  it("stops at the deadline when an expired job unlock hangs", async () => {
+    const allowUnlock = deferred();
+    backgroundJobs.jobsRepo.unlockFirstExpiredJob = async () => {
+      await allowUnlock.promise;
+      return undefined;
+    };
+
+    const worker = backgroundJobs.buildWorker([], { useChangeStream: false });
+    await worker.start();
+    await worker.stop(50);
+    allowUnlock.resolve();
+
+    expect(logger.errorLogs.map(({ message }) => message)).toContain(
+      "Following jobs didn't end on time during shutdown: <expired job unlock in flight>",
+    );
+  });
+
+  it("logs a failed expired job unlock and retries on the next interval", async () => {
+    const { jobsRepo } = backgroundJobs;
+    const retried = deferred();
+    let attempts = 0;
+    jobsRepo.unlockFirstExpiredJob = async () => {
+      attempts += 1;
+      if (attempts === 1) {
+        throw new Error("connection lost");
+      }
+      retried.resolve();
+      return undefined;
+    };
+
+    const worker = backgroundJobs.buildWorker([], {
+      useChangeStream: false,
+      unlockJobsIntervalMS: 20,
+    });
+    await worker.start();
+    await retried.promise;
+    await worker.stop(5000);
+
+    expect(logger.errorLogs.map(({ message }) => message)).toEqual([
+      "Error while unlocking expired jobs: connection lost",
+    ]);
   });
 
   it("does not release a lock another worker re-acquired after it expired", async () => {

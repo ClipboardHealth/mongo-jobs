@@ -39,7 +39,7 @@ jobs:
       # elevated credentials that can bypass branch protection on main
       # (the default GITHUB_TOKEN cannot, and its pushes never trigger workflows).
       - id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         with:
           app-id: ${{ secrets.GH_APP_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
@@ -56,7 +56,7 @@ jobs:
       - name: Install tools from mise.toml
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.11
+          version: 2026.12.15
           install_args: node npm
         env:
           MISE_USE_VERSIONS_HOST: "false"

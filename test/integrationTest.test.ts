@@ -388,6 +388,9 @@ describe("Background Jobs Worker", () => {
   });
 
   it("we properly keep track of when the queue should become actionable again", async () => {
+    // Below the worker's 10s fallback poll, so a missed wakeup still fails the test.
+    const timeoutMilliseconds = 2000;
+
     // Job that should run in 1s
     await backgroundJobs.enqueue(
       ExampleJob,
@@ -405,6 +408,7 @@ describe("Background Jobs Worker", () => {
 
     await backgroundJobs.start(["default"]);
     await setTimeout(100);
+    await waitForJobRunCount({ expectedCount: 1, timeoutMilliseconds });
 
     const runNumbers1 = await getMappedJobRuns();
     expect(runNumbers1).toHaveLength(1);
@@ -416,6 +420,7 @@ describe("Background Jobs Worker", () => {
     await backgroundJobs.enqueue(EmptyExampleJob, {});
 
     await setTimeout(100);
+    await waitForJobRunCount({ expectedCount: 3, timeoutMilliseconds });
 
     const runNumbers2 = await getMappedJobRuns();
     expect(runNumbers2).toHaveLength(3);
@@ -429,6 +434,7 @@ describe("Background Jobs Worker", () => {
     await backgroundJobs.enqueue(EmptyExampleJob, {});
 
     await setTimeout(100);
+    await waitForJobRunCount({ expectedCount: 5, timeoutMilliseconds });
 
     const runNumbers3 = await getMappedJobRuns();
     expect(runNumbers3).toHaveLength(5);

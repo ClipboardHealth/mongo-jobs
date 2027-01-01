@@ -1,3 +1,10 @@
+## [2.8.11](https://github.com/ClipboardHealth/mongo-jobs/compare/v2.8.10...v2.8.11) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update dependency cron-parser to v5.12.0 ([#87](https://github.com/ClipboardHealth/mongo-jobs/issues/87)) ([aa98b51](https://github.com/ClipboardHealth/mongo-jobs/commit/aa98b51699133b7e022f957119bd3294a09728fe))
+
 ## [2.8.10](https://github.com/ClipboardHealth/mongo-jobs/compare/v2.8.9...v2.8.10) (2026-12-29)
 
 
